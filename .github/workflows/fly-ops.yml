@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - create-volume
+          - create-volume-extra
           - deploy
           - register-identity
           - smoke-test
@@ -29,6 +30,11 @@ jobs:
           else
             flyctl volumes create agentbridge_data -a subtrax-agentbridge -r sin -s 1 -y
           fi
+          flyctl volumes list -a subtrax-agentbridge
+      - name: Create extra volume
+        if: inputs.task == 'create-volume-extra'
+        run: |
+          flyctl volumes create agentbridge_data -a subtrax-agentbridge -r sin -s 1 -y
           flyctl volumes list -a subtrax-agentbridge
       - name: Deploy to Fly
         if: inputs.task == 'deploy'
