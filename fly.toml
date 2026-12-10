@@ -30,3 +30,6 @@ primary_region = 'sin'
   cpu_kind = 'shared'
   cpus = 1
   memory = '1gb'
+
+[env]
+  AGENTBRIDGE_CAPABILITY_ALLOWLIST_JSON = '{"subtrax-control-plane": ["llm.chat", "llm.completion", "llm.embedding", "payments.charge"], "subtrax-control-plane-v2": ["llm.chat", "llm.completion", "llm.embedding", "payments.charge"]}'

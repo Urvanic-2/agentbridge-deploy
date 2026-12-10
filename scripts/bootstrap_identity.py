@@ -43,6 +43,8 @@ def main():
     print("bootstrap: v2 budget PUT status", st, flush=True)
 
     print("bootstrap: budget PUT status", st, flush=True)
+    st, _ = call("POST", "/control/capabilities/sensitive?capability=payments.charge")
+    print("bootstrap: sensitive mark status", st, flush=True)
     st, _ = call("GET", "/control/audit/export")
     print("bootstrap: audit export status", st, flush=True)
 
