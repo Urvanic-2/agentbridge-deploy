@@ -41,6 +41,9 @@ RUN groupadd --gid 1000 agentbridge && \
 # Copy application code
 COPY --chown=agentbridge:agentbridge src/ ./src/
 COPY --chown=agentbridge:agentbridge main.py ./
+COPY --chown=agentbridge:agentbridge scripts/bootstrap_identity.py ./scripts/bootstrap_identity.py
+COPY --chown=agentbridge:agentbridge entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
 
 # Create directories for runtime data
 RUN mkdir -p /app/data && \
@@ -63,4 +66,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
 # Run the Meta-Bridge control plane
-CMD ["uvicorn", "src.api.control_plane:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/bin/sh", "/app/entrypoint.sh"]
