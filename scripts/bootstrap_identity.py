@@ -36,6 +36,12 @@ def main():
         else:
             print("bootstrap: identity not persisted; keys:", sorted(resp.keys()), flush=True)
     st, _ = call("PUT", "/control/budgets/subtrax-control-plane", {"spend_limit": 120})
+    # Caller-supplied key identity for the Supabase edge function (public key only).
+    st, resp = call("POST", "/control/identities", {"agent_id": "subtrax-control-plane-v2", "public_key_hex": "b77a0230ae4de55d726bf6abdeceacdc28ff8c0c8cd6bda068e9379ece1a701f"})
+    print("bootstrap: v2 identity POST status", st, flush=True)
+    st, _ = call("PUT", "/control/budgets/subtrax-control-plane-v2", {"spend_limit": 120})
+    print("bootstrap: v2 budget PUT status", st, flush=True)
+
     print("bootstrap: budget PUT status", st, flush=True)
     st, _ = call("GET", "/control/audit/export")
     print("bootstrap: audit export status", st, flush=True)
