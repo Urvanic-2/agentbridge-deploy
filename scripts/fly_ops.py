@@ -37,7 +37,11 @@ def register() -> int:
         return 0
     status, payload = call("POST", "/control/identities", {"agent_id": AGENT_ID})
     print(f"POST /control/identities -> {status}")
-    if status != 201:
+    if (
+        status not in (200, 201)
+        or payload.get("agent_id") != AGENT_ID
+        or not payload.get("private_key_hex")
+    ):
         print("registration failed; response keys:", sorted(payload.keys()))
         return 1
     fd = os.open(IDENTITY_PATH, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
