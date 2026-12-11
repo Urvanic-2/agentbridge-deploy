@@ -1,0 +1,49 @@
+name: Fly Deploy Eval (provider-path proof)
+
+# Manual only. Deploys the evaluation-posture AgentBridge instance used
+# to prove a real provider call through the gateway. Requires repo
+# secrets: FLY_API_TOKEN (already present) and ANTHROPIC_API_KEY (the
+# provider key for the proof; add it as a repo secret, never commit it).
+# AGENTBRIDGE_ADMIN_KEY for the eval app is generated here if the repo
+# secret AGENTBRIDGE_EVAL_ADMIN_KEY is not set; the bootstrap inside the
+# container is its only consumer, and budget resets happen via restart.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-eval:
+    name: Deploy eval AgentBridge to Fly.io
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Create app and volume if missing
+        run: |
+          flyctl apps create subtrax-agentbridge-eval --org personal || true
+          flyctl volumes create agentbridge_eval_data --app subtrax-agentbridge-eval --region sin --size 1 --yes || true
+      - name: Set secrets
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_ADMIN_KEY: ${{ secrets.AGENTBRIDGE_EVAL_ADMIN_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY repo secret is missing; add it before dispatching."
+            exit 1
+          fi
+          ADMIN_KEY="${EVAL_ADMIN_KEY:-$(openssl rand -hex 24)}"
+          flyctl secrets set --app subtrax-agentbridge-eval \
+            ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" \
+            AGENTBRIDGE_ADMIN_KEY="$ADMIN_KEY"
+      - name: Deploy eval app
+        run: flyctl deploy --remote-only --config fly.eval.toml --app subtrax-agentbridge-eval
+      - name: Health check
+        run: |
+          for i in $(seq 1 20); do
+            if curl -sf https://subtrax-agentbridge-eval.fly.dev/health; then exit 0; fi
+            sleep 10
+          done
+          echo "eval app did not become healthy"
+          exit 1
