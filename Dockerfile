@@ -42,6 +42,7 @@ RUN groupadd --gid 1000 agentbridge && \
 COPY --chown=agentbridge:agentbridge src/ ./src/
 COPY --chown=agentbridge:agentbridge main.py ./
 COPY --chown=agentbridge:agentbridge scripts/bootstrap_identity.py ./scripts/bootstrap_identity.py
+COPY --chown=agentbridge:agentbridge scripts/provider_mcp_server.py ./scripts/provider_mcp_server.py
 COPY --chown=agentbridge:agentbridge entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./entrypoint.sh
 

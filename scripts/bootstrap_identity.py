@@ -2,6 +2,7 @@
 import os, json, time, urllib.request, urllib.error
 
 KEY = os.environ.get("AGENTBRIDGE_ADMIN_KEY", "")
+BUDGET = float(os.environ.get("AGENTBRIDGE_BOOTSTRAP_BUDGET", "120"))
 DEST = "/data/subtrax-identity.json"
 
 def call(method, path, body=None):
@@ -35,11 +36,11 @@ def main():
             print("bootstrap: identity persisted for", resp.get("agent_id"), flush=True)
         else:
             print("bootstrap: identity not persisted; keys:", sorted(resp.keys()), flush=True)
-    st, _ = call("PUT", "/control/budgets/subtrax-control-plane", {"spend_limit": 120})
+    st, _ = call("PUT", "/control/budgets/subtrax-control-plane", {"spend_limit": BUDGET})
     # Caller-supplied key identity for the Supabase edge function (public key only).
     st, resp = call("POST", "/control/identities", {"agent_id": "subtrax-control-plane-v2", "public_key_hex": "b77a0230ae4de55d726bf6abdeceacdc28ff8c0c8cd6bda068e9379ece1a701f"})
     print("bootstrap: v2 identity POST status", st, flush=True)
-    st, _ = call("PUT", "/control/budgets/subtrax-control-plane-v2", {"spend_limit": 120})
+    st, _ = call("PUT", "/control/budgets/subtrax-control-plane-v2", {"spend_limit": BUDGET})
     print("bootstrap: v2 budget PUT status", st, flush=True)
 
     print("bootstrap: budget PUT status", st, flush=True)

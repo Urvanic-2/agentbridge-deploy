@@ -1,0 +1,48 @@
+# Evaluation-posture AgentBridge for the Subtrax provider-path proof.
+# Production posture refuses generic target transports by design
+# ("destination-atomic authorization and fencing; generic transports are
+# unqualified"), so proving a real provider call through the gateway
+# needs this separate non-production instance. It holds no production
+# data and its budget is a small proof budget, reset on every restart
+# by the bootstrap budget re-put.
+
+app = 'subtrax-agentbridge-eval'
+primary_region = 'sin'
+
+[http_service]
+  auto_start_machines = true
+  auto_stop_machines = 'stop'
+  force_https = true
+  internal_port = 8000
+  min_machines_running = 1
+  processes = ['app']
+
+  [[http_service.checks]]
+    grace_period = '10s'
+    interval = '15s'
+    method = 'GET'
+    path = '/health'
+    timeout = '5s'
+
+[[mounts]]
+  destination = '/data'
+  initial_size = '1gb'
+  source = 'agentbridge_eval_data'
+
+[[vm]]
+  cpu_kind = 'shared'
+  cpus = 1
+  memory = '1gb'
+
+[env]
+  AGENTBRIDGE_ENV = 'staging'
+  AGENTBRIDGE_DB = '/data/agentbridge-eval.db'
+  AGENTBRIDGE_BOOTSTRAP_BUDGET = '10'
+  AGENTBRIDGE_CAPABILITY_ALLOWLIST_JSON = '{"subtrax-control-plane-v2": ["llm.chat", "llm.completion", "llm.embedding", "payments.charge"]}'
+  # One operator-registered target: the provider MCP server. The key is
+  # read from /tmp/anthropic_key (written by entrypoint from the
+  # ANTHROPIC_API_KEY Fly secret) because MCP stdio subprocess env is
+  # whitelisted to HOME/PATH. The marker on /data counts real provider
+  # HTTP calls; the tool result reports the running count, so a denied
+  # call is proven by the count not growing.
+  AGENTBRIDGE_TARGETS_JSON = '{"provider-llm": {"protocol": "mcp", "kind": "mcp_stdio", "command": "python3", "args": ["/app/scripts/provider_mcp_server.py", "--mode", "anthropic", "--key-file", "/tmp/anthropic_key", "--marker", "/data/provider-marker.log"], "capabilities": ["llm.chat"]}}'
