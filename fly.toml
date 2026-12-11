@@ -33,7 +33,7 @@ primary_region = 'sin'
 
 [env]
   AGENTBRIDGE_CAPABILITY_ALLOWLIST_JSON = '{"subtrax-control-plane": ["llm.chat", "llm.completion", "llm.embedding", "payments.charge"], "subtrax-control-plane-v2": ["llm.chat", "llm.completion", "llm.embedding", "payments.charge"]}'
-  # Production route reservations are operator-defined fixed amounts per
+  # Production route reservations are operator-defined fixed amounts per capability;
   # capability (final charges reconcile from provider usage records).
   # Without this schedule, /control/route rejects every call in
   # production posture ("production cost policy missing for capability").
