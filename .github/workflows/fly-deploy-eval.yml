@@ -27,9 +27,14 @@ jobs:
           elif ! flyctl apps create subtrax-agentbridge-eval --org personal; then
             echo "create under org 'personal' failed; orgs visible to FLY_API_TOKEN:"
             flyctl orgs list
-            ORG=$(flyctl orgs list -j | jq -r 'first(.[] | (.Slug // .slug)) // empty')
-            echo "retrying app create under org: $ORG"
-            flyctl apps create subtrax-agentbridge-eval --org "$ORG"
+            ORG=$(flyctl orgs list -j | jq -r 'first(.. | objects | (.Slug // .slug // empty)) // empty')
+            if [ -n "$ORG" ] && [ "$ORG" != "personal" ]; then
+              echo "retrying app create under org: $ORG"
+              flyctl apps create subtrax-agentbridge-eval --org "$ORG"
+            else
+              echo "FLY_API_TOKEN cannot create apps in org 'personal' (unauthorized). It is likely an app-scoped deploy token for subtrax-agentbridge; replace the FLY_API_TOKEN repo secret with an org token (fly tokens create org) and re-run."
+              exit 1
+            fi
           fi
           flyctl volumes create agentbridge_eval_data --app subtrax-agentbridge-eval --region sin --size 1 --yes || true
       - name: Set secrets
