@@ -6,12 +6,12 @@ Modes (argv):
       when the provider HTTP request is actually made, so a gateway denial
       can be proven by the marker not growing.
   --mode openai --key-file /run/secrets/openai_key --marker /path/marker.log
-      Real OpenAI Chat Completions call, same marker semantics. Code-ready
-      but NOT yet proven against the real API: a live proof needs an
-      OPENAI_API_KEY repo secret on Urvanic-2/agentbridge-deploy, added the
-      same way ANTHROPIC_API_KEY was (Haider pastes it in GitHub settings;
-      the eval workflow then writes it to the key file). Stubbed-transport
-      checks live in scripts/provider_adapter_checks.py.
+      Real OpenAI Chat Completions call, same marker semantics. The
+      OPENAI_API_KEY repo secret was added on Urvanic-2/agentbridge-deploy
+      on 2026-12-11; the eval workflow must set it as a Fly secret so the
+      entrypoint writes /tmp/openai_key. Default model gpt-6-luna (the
+      cheapest current OpenAI chat model; gpt-5-mini retired 2026-12-11).
+      Stubbed-transport checks live in scripts/provider_adapter_checks.py.
   --mode mechanism --marker /path/marker.log
       Mechanism verification only: records the invocation in the marker and
       returns a fixed, clearly-labelled text. Makes no provider call and
@@ -40,7 +40,7 @@ args = parser.parse_args()
 
 DEFAULT_MODELS = {
     "anthropic": "claude-haiku-4-5-20251001",
-    "openai": "gpt-5-mini",
+    "openai": "gpt-6-luna",
 }
 
 
