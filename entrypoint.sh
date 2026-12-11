@@ -6,6 +6,10 @@ if [ -n "$ANTHROPIC_API_KEY" ]; then
   umask 077
   printf %s "$ANTHROPIC_API_KEY" > /tmp/anthropic_key
 fi
+if [ -n "$OPENAI_API_KEY" ]; then
+  umask 077
+  printf %s "$OPENAI_API_KEY" > /tmp/openai_key
+fi
 uvicorn src.api.control_plane:app --host 0.0.0.0 --port 8000 &
 UVPID=$!
 python3 /app/scripts/bootstrap_identity.py || true

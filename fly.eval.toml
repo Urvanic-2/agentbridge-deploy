@@ -45,4 +45,9 @@ primary_region = 'sin'
   # whitelisted to HOME/PATH. The marker on /data counts real provider
   # HTTP calls; the tool result reports the running count, so a denied
   # call is proven by the count not growing.
-  AGENTBRIDGE_TARGETS_JSON = '{"provider-llm": {"protocol": "mcp", "kind": "mcp_stdio", "command": "python3", "args": ["/app/scripts/provider_mcp_server.py", "--mode", "anthropic", "--key-file", "/tmp/anthropic_key", "--marker", "/data/provider-marker.log"], "capabilities": ["llm.chat"]}}'
+  # Second target (code-ready, unproven live): OpenAI adapter behind the
+  # same llm.chat interface. A live proof needs an OPENAI_API_KEY repo
+  # secret (Haider adds it in GitHub settings, same flow as Anthropic);
+  # entrypoint writes it to /tmp/openai_key. Stubbed checks:
+  # scripts/provider_adapter_checks.py in Urvanic-2/subtrax.
+  AGENTBRIDGE_TARGETS_JSON = '{"provider-llm": {"protocol": "mcp", "kind": "mcp_stdio", "command": "python3", "args": ["/app/scripts/provider_mcp_server.py", "--mode", "anthropic", "--key-file", "/tmp/anthropic_key", "--marker", "/data/provider-marker.log"], "capabilities": ["llm.chat"]}, "provider-openai": {"protocol": "mcp", "kind": "mcp_stdio", "command": "python3", "args": ["/app/scripts/provider_mcp_server.py", "--mode", "openai", "--key-file", "/tmp/openai_key", "--marker", "/data/provider-openai-marker.log"], "capabilities": ["llm.chat"]}}'
