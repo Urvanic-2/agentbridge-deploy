@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Subtrax Paddle Sandbox Checkout Test</title>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script></head>
+<body>
+<h1>Subtrax sandbox checkout test</h1>
+<p id="status">Loading Paddle...</p>
+<button id="pay" style="font-size:18px;padding:10px 20px;">Open checkout</button>
+<script>
+Paddle.Environment.set('sandbox');
+Paddle.Initialize({ token: 'test_43ccdc9a57fbdb9c44a22bc3043', eventCallback: function(e){ document.getElementById('status').textContent = 'Event: ' + e.name; } });
+document.getElementById('status').textContent = 'Paddle ready. Click Open checkout.';
+document.getElementById('pay').addEventListener('click', function(){
+  Paddle.Checkout.open({ transactionId: 'txn_01m9hgpv5pj4ctmqe5k9zbz7fp' });
+});
+</script>
+</body></html>
